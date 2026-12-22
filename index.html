@@ -213,6 +213,34 @@
 
       .export-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
       #exportBtn{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-size:1.05rem; padding:12px 22px; }
+
+      /* ---------- AI panel ---------- */
+      .ai-head{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+      .ai-head h2{ margin:0; }
+      .ai-block{
+        border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px;
+        background:var(--panel2);
+      }
+      .ai-block h3{ margin:0 0 4px; font-size:1rem; }
+      .ai-block .hint{ color:var(--muted); font-size:.92rem; margin:0 0 10px; }
+      .ai-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+      .ai-row > *{ flex:0 1 auto; }
+      .ai-row .grow{ flex:1 1 200px; }
+      input[type="text"], textarea{
+        font:inherit; font-weight:500; color:var(--ink); background:var(--panel);
+        border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-height:48px; width:100%;
+      }
+      textarea{ line-height:1.45; resize:vertical; }
+      .ai-status{ font-size:.95rem; font-weight:600; min-height:1.2em; margin:4px 0 0; }
+      .ai-status.ok{ color:var(--lime); }
+      .ai-status.err{ color:var(--rec); }
+      .ai-status.busy{ color:var(--accent); }
+      .ai-part-row{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+      .ai-part-row button{ flex:1 1 auto; }
+      #aiBuildBtn{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-size:1.05rem; padding:12px 22px; }
+      #aiAceGenBtn{ background:var(--pink); color:#fff; border-color:var(--pink); font-size:1.02rem; padding:12px 20px; }
+      #aiSongWrap audio{ width:100%; margin-top:8px; }
+      .ai-note{ color:var(--muted); font-size:.9rem; margin:8px 0 0; }
       .midi-line{ color:var(--muted); font-size:.92rem; margin-top:10px; }
       .midi-line b{ color:var(--lime); }
       footer{ color:var(--muted); font-size:.9rem; text-align:center; padding:0 16px 10px; }
@@ -226,7 +254,7 @@
         <button id="recBtn" type="button">● Record layer</button>
         <div class="tgroup">
           <label class="flabel" for="bpm" style="margin:0">Tempo</label>
-          <input id="bpm" type="range" min="90" max="140" step="1" value="120" />
+          <input id="bpm" type="range" min="60" max="180" step="1" value="120" />
           <span class="num"><span id="bpmVal">120</span> BPM</span>
           <button id="tapBtn" type="button">Tap tempo</button>
         </div>
@@ -356,8 +384,93 @@
         </div>
       </section>
 
+      <section aria-label="AI studio">
+        <div class="ai-head">
+          <div>
+            <h2>6 · AI studio — build songs with your own AI</h2>
+            <p class="hint" style="margin:0">Plug in LM Studio on your Mac as the songwriting brain, and your local music AI (ACE-Step) to render the full sung song. Everything the AI writes lands in the same keys, chords, drums and layers above — edit it, play over it, or clear it like anything you made by hand.</p>
+          </div>
+          <button id="aiToggle" type="button" aria-expanded="true">Hide AI panel</button>
+        </div>
+
+        <div id="aiBody">
+          <p class="ai-note" style="margin:0 0 12px">Heads-up: browsers block a public https page from reaching software on your home network. If the tests below can't connect from here, open this same app as a local file (or from a copy on your own network) and the AI buttons will light up there. The keyboard, drums, layers and recorder work everywhere, connected or not.</p>
+
+          <div class="ai-block" aria-label="LM Studio connection">
+            <h3>LM Studio — songwriting brain</h3>
+            <p class="hint">On the Mac: LM Studio → Developer tab → start the server, with <b>Enable CORS</b> and <b>Serve on Local Network</b> turned on. Type the address of your Mac below (its tailnet or home-network address, port 1234) — you only type it once per device.</p>
+            <div class="ai-row">
+              <div class="grow">
+                <label class="flabel" for="aiLmBase">LM Studio address</label>
+                <input id="aiLmBase" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:1234/v1" />
+              </div>
+              <button id="aiLmTest" type="button">Test connection</button>
+            </div>
+            <div class="ai-row">
+              <div class="grow">
+                <label class="flabel" for="aiLmModel">Model</label>
+                <select id="aiLmModel" style="width:100%"><option value="">Connect first — models will list here</option></select>
+              </div>
+            </div>
+            <p class="ai-status" id="aiLmStatus" role="status">Not tested yet.</p>
+          </div>
+
+          <div class="ai-block" aria-label="Build a song with AI">
+            <h3>Build a song with AI</h3>
+            <p class="hint">Describe the vibe. The model builds a whole starter track — tempo, key, chords, drums, bassline, melody and draft lyrics — and loads it into the app for you to mess with.</p>
+            <label class="flabel" for="aiVibe">Describe the song…</label>
+            <textarea id="aiVibe" rows="2" placeholder="sad club song, minor key, female vocal"></textarea>
+            <div class="ai-row" style="margin-top:8px">
+              <button id="aiBuildBtn" type="button">✦ Build a song with AI</button>
+              <span class="ai-status" id="aiBuildStatus" role="status"></span>
+            </div>
+            <div class="ai-part-row" aria-label="Per-part AI help">
+              <button id="aiBassBtn" type="button">AI bassline</button>
+              <button id="aiMelodyBtn" type="button">AI melody</button>
+              <button id="aiDrumsBtn" type="button">AI drums</button>
+              <button id="aiLyricsBtn" type="button">AI lyrics</button>
+            </div>
+            <p class="ai-note">Per-part buttons keep everything else as-is and only rewrite that one part, using your current key, tempo and chords as context.</p>
+            <p class="ai-status" id="aiSongTitle" role="status"></p>
+          </div>
+
+          <div class="ai-block" aria-label="Lyrics and style">
+            <h3>Lyrics &amp; style</h3>
+            <p class="hint">Written by the AI builder, or type your own. The [Verse] / [Chorus] tags tell the music AI where each part starts.</p>
+            <label class="flabel" for="aiLyrics">Lyrics</label>
+            <textarea id="aiLyrics" rows="7" placeholder="[Verse]&#10;…&#10;[Chorus]&#10;…"></textarea>
+            <label class="flabel" for="aiStyle" style="margin-top:10px">Style tags (sent to the music AI)</label>
+            <input id="aiStyle" type="text" autocomplete="off" placeholder="deep house, melancholic female vocal, sidechain pads" />
+          </div>
+
+          <div class="ai-block" aria-label="ACE-Step music AI connection">
+            <h3>Music AI (ACE-Step) — the full sung song</h3>
+            <p class="hint">ACE-Step 1.5 on the Mac turns the lyrics + style above into a real sung track. It has to be running on the Mac first — this app never starts it for you. Type its address below (port 8001).</p>
+            <div class="ai-row">
+              <div class="grow">
+                <label class="flabel" for="aiAceBase">Music AI address</label>
+                <input id="aiAceBase" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8001" />
+              </div>
+              <button id="aiAceTest" type="button">Test connection</button>
+            </div>
+            <p class="ai-status" id="aiAceStatus" role="status">Not tested yet.</p>
+            <div class="ai-row" style="margin-top:10px">
+              <button id="aiAceGenBtn" type="button">🎤 Generate full song with music AI</button>
+            </div>
+            <p class="ai-status" id="aiAceGenStatus" role="status"></p>
+            <div id="aiSongWrap" hidden>
+              <audio id="aiSongPlayer" controls preload="metadata"></audio>
+              <div class="ai-row" style="margin-top:6px">
+                <a class="btnlink" id="aiSongDl" href="#" download="music-maker-ai-song.mp3">⬇ Download the AI song</a>
+                <span id="aiSongMeta" class="ai-note" style="margin:0"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-label="Export">
-        <h2>6 · Take it with you</h2>
+        <h2>7 · Take it with you</h2>
         <p class="hint">Renders one full loop — drums, every unmuted layer, and your voice — to a WAV file. On iPhone/iPad it opens the Share sheet instead, so you can Save to Files.</p>
         <div class="export-row">
           <button id="exportBtn" type="button">⬇ Download loop (WAV)</button>
@@ -367,7 +480,7 @@
       </section>
 
       <section aria-label="Windows, iOS and GitHub">
-        <h2>7 · Windows, iPhone &amp; GitHub</h2>
+        <h2>8 · Windows, iPhone &amp; GitHub</h2>
         <p class="hint">The same page runs on both — no separate apps to install from a store.</p>
         <div class="plat-grid">
           <div class="plat">
@@ -401,7 +514,7 @@ git push -u origin main</pre>
       </section>
     </main>
 
-    <footer>Everything runs in your browser — no account, nothing leaves your device. Your loop lives only in this tab.</footer>
+    <footer>The instrument runs entirely in your browser — no account. The AI buttons talk only to the LM Studio / music AI addresses you type in above, on your own machines. Your loop lives only in this tab.</footer>
 
 <script>
 "use strict";
@@ -868,9 +981,40 @@ function chordSet(){
     { rn:"V",  deg:7, type:"maj" }, { rn:"vi", deg:9, type:"min" }
   ];
 }
+var QUALITY_IV = { maj:[0,4,7], min:[0,3,7], maj7:[0,4,7,11], min7:[0,3,7,10], "7":[0,4,7,10], dim:[0,3,6], aug:[0,4,8], sus4:[0,5,7] };
+var QUALITY_LABEL = { maj:" major", min:" minor", maj7:" maj7", min7:" min7", "7":" 7", dim:" dim", aug:" aug", sus4:" sus4" };
+function playProgressionChord(entry, btn){
+  ensureCtx();
+  var iv = QUALITY_IV[entry.quality] || QUALITY_IV.maj;
+  var root = 60 + entry.rootPc;
+  if (root > 71) root -= 12;
+  var durSec = 8 * stepDur();
+  iv.forEach(function(i){
+    var midi = root + i;
+    playNoteAt(AC, masterGain, midi, AC.currentTime, durSec, S.sound, 0.85);
+    if (rec.state === "recording"){
+      var step = Math.round(posAt(AC.currentTime) - rec.startStep);
+      pushEvent(rec.layer, step, midi, 8);
+    }
+    paintKey(midi, true);
+    setTimeout(function(){ paintKey(midi, false); }, 220);
+  });
+  if (rec.state === "recording") renderLayers();
+  if (btn){ btn.classList.add("hit"); setTimeout(function(){ btn.classList.remove("hit"); }, 220); }
+}
 function buildChords(){
   var row = document.getElementById("chordRow");
   row.innerHTML = "";
+  if (typeof aiProgression !== "undefined" && aiProgression && aiProgression.length){
+    aiProgression.forEach(function(entry){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chord-btn";
+      b.innerHTML = '<span class="rn">Bar ' + entry.bar + '</span><span class="cn">' + NOTE_NAMES[entry.rootPc] + (QUALITY_LABEL[entry.quality] || " major") + "</span>";
+      b.addEventListener("click", function(){ playProgressionChord(entry, b); });
+      row.appendChild(b);
+    });
+    return;
+  }
   chordSet().forEach(function(ch){
     var rootPc = (S.keyRoot + ch.deg) % 12;
     var suffix = ch.type === "maj" ? " major" : ch.type === "min" ? " minor" : " dim";
@@ -1108,7 +1252,7 @@ document.getElementById("tapBtn").addEventListener("click", function(){
   if (taps.length >= 2){
     var iv = (taps[taps.length-1] - taps[0]) / (taps.length - 1);
     var bpm = Math.round(60000 / iv);
-    bpm = Math.max(90, Math.min(140, bpm));
+    bpm = Math.max(60, Math.min(180, bpm));
     bpmEl.value = bpm;
     bpmEl.dispatchEvent(new Event("input"));
   }
@@ -1321,6 +1465,468 @@ buildPiano();
 buildChords();
 renderLayers();
 updateRecBtn();
+</script>
+
+<script>
+/* ============================== AI integration ==============================
+   LM Studio = songwriting brain (OpenAI-compatible API, JSON-schema replies).
+   ACE-Step = full-song render (REST: /release_task -> poll /query_result).
+   No connection = the rest of the app works exactly as before. Settings are
+   typed in by the user and kept on this device only. */
+var aiProgression = null;   // [{bar, rootPc, quality}] once an AI song is applied
+var aiState = { building:false, acePolling:false };
+
+function storeGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+function storeSet(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
+function $(id){ return document.getElementById(id); }
+function cleanBase(v){ return (v || "").trim().replace(/\/+$/, ""); }
+function lmBase(){ return cleanBase($("aiLmBase").value); }
+function aceBase(){ return cleanBase($("aiAceBase").value); }
+function lmApi(path){ var b = lmBase(); return /\/v1$/.test(b) ? b + path : b + "/v1" + path; }
+function isMixed(base){
+  return window.location.protocol === "https:" && /^http:\/\//i.test(base);
+}
+function mixedMsg(){
+  return "This page is on https but that address is http — browsers block that mix, so the AI can't be reached from here. Open this app as a local file, or from a copy on your own network, and try again.";
+}
+function setAiStatus(el, msg, kind){
+  el.textContent = msg || "";
+  el.className = "ai-status" + (kind ? " " + kind : "");
+}
+
+/* ---------- panel toggle + persisted settings ---------- */
+$("aiToggle").addEventListener("click", function(){
+  var body = $("aiBody"), open = body.style.display !== "none";
+  body.style.display = open ? "none" : "";
+  this.textContent = open ? "Show AI panel" : "Hide AI panel";
+  this.setAttribute("aria-expanded", open ? "false" : "true");
+});
+(function initAiSettings(){
+  var lm = storeGet("mm_lm_base"), ace = storeGet("mm_ace_base"), model = storeGet("mm_lm_model");
+  if (lm) $("aiLmBase").value = lm;
+  if (ace) $("aiAceBase").value = ace;
+  if (model){
+    var sel = $("aiLmModel");
+    sel.innerHTML = "";
+    var o = document.createElement("option"); o.value = model; o.textContent = model;
+    sel.appendChild(o); sel.value = model;
+  }
+  $("aiLmBase").addEventListener("change", function(){ storeSet("mm_lm_base", lmBase()); });
+  $("aiAceBase").addEventListener("change", function(){ storeSet("mm_ace_base", aceBase()); });
+  $("aiLmModel").addEventListener("change", function(){ storeSet("mm_lm_model", this.value); });
+})();
+
+/* ---------- LM Studio connection test ---------- */
+$("aiLmTest").addEventListener("click", function(){
+  var st = $("aiLmStatus"), base = lmBase();
+  if (!base){ setAiStatus(st, "Type the LM Studio address first (the Mac's address, port 1234).", "err"); return; }
+  storeSet("mm_lm_base", base);
+  setAiStatus(st, "Testing…", "busy");
+  fetch(lmApi("/models")).then(function(r){
+    if (!r.ok) throw new Error("bad");
+    return r.json();
+  }).then(function(j){
+    var ids = ((j && j.data) || []).map(function(m){ return m && m.id; }).filter(Boolean);
+    var sel = $("aiLmModel"), prev = storeGet("mm_lm_model");
+    sel.innerHTML = "";
+    if (!ids.length){
+      var o = document.createElement("option"); o.value = ""; o.textContent = "No models listed — load one in LM Studio";
+      sel.appendChild(o);
+      setAiStatus(st, "Connected, but LM Studio listed no models. Load a model in LM Studio (a 7B-or-bigger instruct model works best), then test again.", "err");
+      return;
+    }
+    ids.forEach(function(id){
+      var o2 = document.createElement("option"); o2.value = id; o2.textContent = id;
+      sel.appendChild(o2);
+    });
+    if (prev && ids.indexOf(prev) !== -1) sel.value = prev;
+    storeSet("mm_lm_model", sel.value);
+    setAiStatus(st, "Connected — " + ids.length + (ids.length === 1 ? " model" : " models") + " available.", "ok");
+  }).catch(function(){
+    if (isMixed(base)) setAiStatus(st, mixedMsg(), "err");
+    else setAiStatus(st, "Can't reach LM Studio at that address — check it's running (server started, CORS + Serve on Local Network on) and the address is right.", "err");
+  });
+});
+
+/* ---------- ACE-Step connection test ---------- */
+function testAce(silent){
+  var st = $("aiAceStatus"), base = aceBase();
+  if (!base){ if (!silent) setAiStatus(st, "Type the music AI address first (the Mac's address, port 8001).", "err"); return Promise.resolve(false); }
+  storeSet("mm_ace_base", base);
+  if (!silent) setAiStatus(st, "Testing…", "busy");
+  return fetch(base + "/health").then(function(r){
+    if (!r.ok) throw new Error("bad");
+    if (!silent) setAiStatus(st, "Connected — the music AI is running and ready.", "ok");
+    return true;
+  }).catch(function(){
+    if (isMixed(base)) setAiStatus(st, mixedMsg(), "err");
+    else setAiStatus(st, "Music AI isn't running — it needs to be started on the Mac first (ACE-Step with its API enabled).", "err");
+    return false;
+  });
+}
+$("aiAceTest").addEventListener("click", function(){ testAce(false); });
+
+/* ---------- the song contract ---------- */
+var NOTE_PC = { C:0, "B#":0, "C#":1, DB:1, D:2, "D#":3, EB:3, E:4, FB:4, "E#":5, F:5, "F#":6, GB:6, G:7, "G#":8, AB:8, A:9, "A#":10, BB:10, B:11, CB:11 };
+function noteNameToPc(name){
+  if (!name) return null;
+  var k = String(name).trim().toUpperCase().replace("♯","#").replace("♭","B");
+  return (k in NOTE_PC) ? NOTE_PC[k] : null;
+}
+function noteNameToMidi(name){
+  var m = /^([A-Ga-g])([#b♯♭]?)(-?\d+)$/.exec(String(name || "").trim());
+  if (!m) return null;
+  var pc = noteNameToPc(m[1] + m[2]);
+  if (pc === null) return null;
+  var midi = (parseInt(m[3], 10) + 1) * 12 + pc;
+  return (midi >= 0 && midi <= 127) ? midi : null;
+}
+function mapScaleName(s){
+  var k = String(s || "").toLowerCase().trim();
+  if (k.indexOf("pent") !== -1) return k.indexOf("minor") !== -1 || k.indexOf("min") === 0 ? "minpent" : "majpent";
+  if (k.indexOf("minor") !== -1 || k === "min" || k === "minor" || k.indexOf("dorian") !== -1 || k.indexOf("harmonic") !== -1 || k.indexOf("blues") !== -1) return "minor";
+  return "major";
+}
+function scaleDisplay(internal){
+  return { major:"major", minor:"natural minor", majpent:"major pentatonic", minpent:"minor pentatonic" }[internal] || "major";
+}
+var CHORD_QUALITIES = ["maj","min","maj7","min7","7","dim","aug","sus4"];
+function songSchema(fields){
+  var props = {}, req = [];
+  function add(name, def){ if (fields.indexOf(name) !== -1){ props[name] = def; req.push(name); } }
+  var chordItem = { type:"object", additionalProperties:false,
+    properties:{ bar:{type:"integer", minimum:1, maximum:4}, root:{type:"string"}, quality:{type:"string", enum:CHORD_QUALITIES} },
+    required:["bar","root","quality"] };
+  var noteItem = { type:"object", additionalProperties:false,
+    properties:{ bar:{type:"integer", minimum:1, maximum:4}, step:{type:"integer", minimum:0, maximum:15}, note:{type:"string"}, lengthSteps:{type:"integer", minimum:1, maximum:16} },
+    required:["bar","step","note","lengthSteps"] };
+  var drumStr = { type:"string" };
+  add("title", { type:"string" });
+  add("bpm", { type:"integer", minimum:60, maximum:180 });
+  add("key", { type:"string", enum:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"] });
+  add("scale", { type:"string", enum:["major","natural minor","major pentatonic","minor pentatonic"] });
+  add("bars", { type:"integer", minimum:1, maximum:4 });
+  add("chords", { type:"array", items:chordItem });
+  add("drums", { type:"object", additionalProperties:false,
+    properties:{ kick:drumStr, snare:drumStr, closedHat:drumStr, openHat:drumStr, perc:drumStr },
+    required:["kick","snare","closedHat","openHat","perc"] });
+  add("bassline", { type:"array", items:noteItem });
+  add("melody", { type:"array", items:noteItem });
+  add("lyrics", { type:"string" });
+  add("styleTags", { type:"string" });
+  return { type:"object", additionalProperties:false, properties:props, required:req };
+}
+var AI_SYSTEM = [
+  "You are the songwriting engine inside a loop-based music app. You answer with ONE JSON object matching the given schema — nothing else.",
+  "App facts: the loop is 2 bars of 16 steps. Scales you may use: \"major\", \"natural minor\", \"major pentatonic\", \"minor pentatonic\". Key is a note name like \"A\" or \"F#\".",
+  "Chord qualities: maj, min, maj7, min7, 7, dim, aug, sus4. chords has one entry per bar (bar is 1-based).",
+  "Drums: each voice is a 16-character string for ONE bar, 'x' = hit, '.' = rest, exactly 16 characters. That bar repeats.",
+  "bassline and melody: note events {bar, step (0-15 within the bar), note (name + octave, like \"A1\" or \"E4\"), lengthSteps (1-16)}. Keep bass notes low (octaves 1-2), melody in octaves 3-5, and keep every note inside the chosen key and scale.",
+  "lyrics: plain text with section tags like [Verse] and [Chorus] on their own lines.",
+  "styleTags: one comma-separated style description (genre, instruments, mood, vocal style) suitable as a music-generation prompt."
+].join("\n");
+function currentContext(){
+  var chordsTxt = aiProgression
+    ? aiProgression.map(function(c){ return "bar " + c.bar + ": " + NOTE_NAMES[c.rootPc] + c.quality; }).join(", ")
+    : "diatonic chords of the current key";
+  return "Current track: key " + NOTE_NAMES[S.keyRoot] + ", scale " + scaleDisplay(S.scale) +
+    ", tempo " + S.bpm + " BPM, chords: " + chordsTxt + ".";
+}
+function callLM(userText, fields){
+  var base = lmBase(), model = $("aiLmModel").value;
+  if (!base) return Promise.reject(new Error("nobase"));
+  if (!model) return Promise.reject(new Error("nomodel"));
+  var body = {
+    model: model,
+    messages: [ { role:"system", content: AI_SYSTEM }, { role:"user", content: userText } ],
+    response_format: { type:"json_schema", json_schema: { name:"song_track", strict:true, schema: songSchema(fields) } },
+    temperature: 0.7
+  };
+  function parseContent(j){
+    var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (typeof content !== "string") throw new Error("badshape");
+    var txt = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    return JSON.parse(txt);
+  }
+  return fetch(lmApi("/chat/completions"), {
+    method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body)
+  }).then(function(r){
+    if (r.ok) return r.json().then(parseContent);
+    /* some models/servers reject response_format — retry once as plain JSON request */
+    var plain = { model: model, messages: body.messages, temperature: 0.7 };
+    return fetch(lmApi("/chat/completions"), {
+      method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(plain)
+    }).then(function(r2){
+      if (!r2.ok) throw new Error("http");
+      return r2.json().then(parseContent);
+    });
+  });
+}
+function lmFail(st, err){
+  if (err && err.message === "nobase") setAiStatus(st, "Type the LM Studio address above and test the connection first.", "err");
+  else if (err && err.message === "nomodel") setAiStatus(st, "No model picked — test the LM Studio connection first so the model list can load.", "err");
+  else if (isMixed(lmBase())) setAiStatus(st, mixedMsg(), "err");
+  else setAiStatus(st, "The model returned something the app couldn't use — try again, or try a different vibe.", "err");
+}
+
+/* ---------- applying a model result (everything clamped/validated) ---------- */
+function clampInt(v, lo, hi, dflt){
+  v = parseInt(v, 10);
+  return isNaN(v) ? dflt : Math.max(lo, Math.min(hi, v));
+}
+function applyDrumString(rowId, str){
+  if (typeof str !== "string") return;
+  var row = null;
+  drumRows.forEach(function(r){ if (r.id === rowId) row = r; });
+  if (!row) return;
+  for (var i = 0; i < BAR_STEPS; i++) row.steps[i] = str.charAt(i) === "x";
+}
+function applyDrums(drums){
+  if (!drums || typeof drums !== "object") return;
+  applyDrumString("kick", drums.kick);
+  applyDrumString("snare", drums.snare);
+  applyDrumString("hat", drums.closedHat);
+  applyDrumString("open", drums.openHat);
+  buildDrums();
+}
+function notesToEvents(arr){
+  var evs = [];
+  if (!Array.isArray(arr)) return evs;
+  arr.forEach(function(n){
+    if (!n) return;
+    var midi = noteNameToMidi(n.note);
+    if (midi === null) return;
+    var globalStep = (clampInt(n.bar, 1, 4, 1) - 1) * 16 + clampInt(n.step, 0, 15, 0);
+    var step = ((globalStep % LOOP_STEPS) + LOOP_STEPS) % LOOP_STEPS;
+    var dur = clampInt(n.lengthSteps, 1, 16, 2);
+    dur = Math.max(1, Math.min(dur, LOOP_STEPS - step));
+    if (S.lock) midi = snap(midi);
+    evs.push({ step: step, midi: midi, dur: dur });
+  });
+  return evs;
+}
+function findLayer(sound){
+  for (var i = 0; i < layers.length; i++) if (layers[i].sound === sound) return i;
+  return 0;
+}
+function applySong(song){
+  if (!song || typeof song !== "object") throw new Error("badshape");
+  /* tempo */
+  if (song.bpm !== undefined){
+    var bpm = clampInt(song.bpm, 60, 180, S.bpm);
+    var slider = $("bpm");
+    slider.value = bpm;
+    slider.dispatchEvent(new Event("input"));
+  }
+  /* key + scale */
+  var pc = noteNameToPc(song.key);
+  if (pc !== null){ S.keyRoot = pc; $("keySel").value = String(pc); }
+  if (song.scale){ S.scale = mapScaleName(song.scale); $("scaleSel").value = S.scale; }
+  /* chords -> progression state drives the pads */
+  if (Array.isArray(song.chords) && song.chords.length){
+    var prog = [];
+    song.chords.forEach(function(c){
+      if (!c) return;
+      var rpc = noteNameToPc(c.root);
+      if (rpc === null) return;
+      var q = CHORD_QUALITIES.indexOf(c.quality) !== -1 ? c.quality : "maj";
+      prog.push({ bar: clampInt(c.bar, 1, 4, prog.length + 1), rootPc: rpc, quality: q });
+    });
+    if (prog.length) aiProgression = prog;
+  }
+  buildPiano();
+  buildChords();
+  /* drums, bass, melody */
+  if (song.drums) applyDrums(song.drums);
+  if (Array.isArray(song.bassline)){
+    var bi = findLayer("bass");
+    layers[bi].events = notesToEvents(song.bassline);
+    layers[bi].muted = false;
+  }
+  if (Array.isArray(song.melody)){
+    var mi = findLayer("lead");
+    layers[mi].events = notesToEvents(song.melody);
+    layers[mi].muted = false;
+  }
+  renderLayers();
+  /* lyrics + style */
+  if (typeof song.lyrics === "string" && song.lyrics.trim()) $("aiLyrics").value = song.lyrics;
+  if (typeof song.styleTags === "string" && song.styleTags.trim()) $("aiStyle").value = song.styleTags;
+  if (song.title) setAiStatus($("aiSongTitle"), "♪ " + String(song.title).slice(0, 120) + " — loaded into the app. Hit Play, or record your own layers over it.", "ok");
+}
+
+/* ---------- build + per-part buttons ---------- */
+function setAiBusy(busy){
+  aiState.building = busy;
+  ["aiBuildBtn","aiBassBtn","aiMelodyBtn","aiDrumsBtn","aiLyricsBtn"].forEach(function(id){ $(id).disabled = busy; });
+}
+$("aiBuildBtn").addEventListener("click", function(){
+  if (aiState.building) return;
+  var st = $("aiBuildStatus"), vibe = $("aiVibe").value.trim();
+  if (!vibe){ setAiStatus(st, "Describe the song first — a vibe, a genre, a feeling.", "err"); return; }
+  setAiBusy(true);
+  setAiStatus(st, "Building… the model is writing your track.", "busy");
+  var fields = ["title","bpm","key","scale","bars","chords","drums","bassline","melody","lyrics","styleTags"];
+  callLM("Build a complete starter track for this vibe: \"" + vibe + "\". " + currentContext() + " You may change key, scale and tempo to fit the vibe. Use 2 bars.", fields)
+    .then(function(song){ applySong(song); setAiStatus(st, "Done — your track is loaded above. Hit Play.", "ok"); })
+    .catch(function(err){ lmFail(st, err); })
+    .then(function(){ setAiBusy(false); });
+});
+function partJob(btnId, label, fields, makePrompt, applyFn){
+  $(btnId).addEventListener("click", function(){
+    if (aiState.building) return;
+    var st = $("aiBuildStatus");
+    setAiBusy(true);
+    setAiStatus(st, label + "…", "busy");
+    callLM(makePrompt(), fields)
+      .then(function(song){ applyFn(song); setAiStatus(st, "Done — check it above, hit Play.", "ok"); })
+      .catch(function(err){ lmFail(st, err); })
+      .then(function(){ setAiBusy(false); });
+  });
+}
+partJob("aiBassBtn", "Writing a bassline", ["bassline"], function(){
+  return "Write ONLY a bassline (the bassline field) that fits this track. " + currentContext() +
+    " Follow the chord roots, keep it grooving and simple, notes in octaves 1-2.";
+}, function(song){
+  if (!Array.isArray(song.bassline)) throw new Error("badshape");
+  var i = findLayer("bass");
+  layers[i].events = notesToEvents(song.bassline); layers[i].muted = false; renderLayers();
+});
+partJob("aiMelodyBtn", "Writing a melody", ["melody"], function(){
+  return "Write ONLY a melody (the melody field) that fits this track. " + currentContext() +
+    " Make it singable and memorable, notes in octaves 3-5, all inside the scale.";
+}, function(song){
+  if (!Array.isArray(song.melody)) throw new Error("badshape");
+  var i = findLayer("lead");
+  layers[i].events = notesToEvents(song.melody); layers[i].muted = false; renderLayers();
+});
+partJob("aiDrumsBtn", "Writing the drums", ["drums"], function(){
+  return "Write ONLY a drum pattern (the drums field) that fits this track. " + currentContext() +
+    " Each voice is one 16-character bar of 'x' and '.' — make it groove at this tempo.";
+}, function(song){
+  if (!song.drums) throw new Error("badshape");
+  applyDrums(song.drums);
+});
+partJob("aiLyricsBtn", "Writing lyrics", ["lyrics","styleTags"], function(){
+  var vibe = $("aiVibe").value.trim();
+  return "Write ONLY lyrics (the lyrics field) plus styleTags for this track. " + currentContext() +
+    (vibe ? " Vibe: \"" + vibe + "\"." : "") +
+    " Lyrics need [Verse] and [Chorus] tags and should be singable over this tempo.";
+}, function(song){
+  if (typeof song.lyrics === "string" && song.lyrics.trim()) $("aiLyrics").value = song.lyrics;
+  if (typeof song.styleTags === "string" && song.styleTags.trim()) $("aiStyle").value = song.styleTags;
+});
+
+/* ---------- ACE-Step: generate the full song ---------- */
+var acePollTimer = null, aceSongUrl = null;
+function aceKeyScale(){
+  var minorFam = (S.scale === "minor" || S.scale === "minpent");
+  return NOTE_NAMES[S.keyRoot] + (minorFam ? " minor" : " major");
+}
+function findAceEntry(j){
+  var d = j && j.data !== undefined ? j.data : j;
+  if (Array.isArray(d)) return d[0] || null;
+  if (d && Array.isArray(d.tasks)) return d.tasks[0] || null;
+  if (d && Array.isArray(d.result_list)) return d.result_list[0] || null;
+  return d || null;
+}
+$("aiAceGenBtn").addEventListener("click", function(){
+  if (aiState.acePolling) return;
+  var st = $("aiAceGenStatus"), base = aceBase();
+  if (!base){ setAiStatus(st, "Type the music AI address above first (the Mac's address, port 8001).", "err"); return; }
+  var lyrics = $("aiLyrics").value;
+  var style = $("aiStyle").value.trim() || $("aiVibe").value.trim();
+  if (!style && !lyrics.trim()){ setAiStatus(st, "Nothing to send yet — build a song with AI first, or type lyrics / style tags above.", "err"); return; }
+  var btn = this;
+  setAiStatus(st, "Checking the music AI…", "busy");
+  testAce(true).then(function(up){
+    if (!up){
+      setAiStatus(st, isMixed(base) ? mixedMsg() : "Music AI isn't running — it needs to be started on the Mac first (ACE-Step with its API enabled).", "err");
+      return;
+    }
+    var loopSec = LOOP_STEPS * stepDur();
+    var duration = Math.max(30, Math.round(loopSec * 2));
+    var payload = {
+      prompt: style,
+      lyrics: lyrics,
+      bpm: S.bpm,
+      key_scale: aceKeyScale(),
+      audio_duration: duration,
+      audio_format: "mp3",
+      thinking: true
+    };
+    setAiStatus(st, "Sending your lyrics + style to the music AI…", "busy");
+    fetch(base + "/release_task", {
+      method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload)
+    }).then(function(r){
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    }).then(function(j){
+      var d = (j && j.data) || j || {};
+      var taskId = d.task_id || d.taskId || d.id;
+      if (!taskId) throw new Error("notask");
+      aiState.acePolling = true; btn.disabled = true;
+      setAiStatus(st, "Generating… this takes a while — the music AI is singing your song.", "busy");
+      var tries = 0;
+      acePollTimer = setInterval(function(){
+        tries++;
+        if (tries > 80){ clearInterval(acePollTimer); aiState.acePolling = false; btn.disabled = false;
+          setAiStatus(st, "Still no finished song after a few minutes — the music AI may be busy or stuck. Your track here is untouched.", "err"); return; }
+        fetch(base + "/query_result", {
+          method:"POST", headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ task_id_list: [taskId] })
+        }).then(function(r){ return r.ok ? r.json() : null; }).then(function(pj){
+          if (!pj) return;
+          var entry = findAceEntry(pj);
+          if (!entry) return;
+          var status = entry.status;
+          if (status === 1 || status === "1" || status === "succeeded"){
+            clearInterval(acePollTimer); aiState.acePolling = false; btn.disabled = false;
+            loadAceSong(entry, base, st);
+          } else if (status === 2 || status === "2" || status === "failed"){
+            clearInterval(acePollTimer); aiState.acePolling = false; btn.disabled = false;
+            setAiStatus(st, "The music AI couldn't make that song — try different lyrics or style tags.", "err");
+          }
+        }).catch(function(){ /* a missed poll isn't fatal; keep waiting */ });
+      }, 3000);
+    }).catch(function(){
+      setAiStatus(st, isMixed(base) ? mixedMsg() : "The music AI didn't accept that request — check it's the ACE-Step API address (port 8001) and try again.", "err");
+    });
+  });
+});
+function loadAceSong(entry, base, st){
+  var file = null, metas = null;
+  try {
+    var res = typeof entry.result === "string" ? JSON.parse(entry.result) : entry.result;
+    var first = Array.isArray(res) ? res[0] : res;
+    if (first){ file = first.file || first.path || first.url; metas = first.metas || null; }
+  } catch(e){}
+  if (!file && entry.file) file = entry.file;
+  if (!file){ setAiStatus(st, "The music AI finished, but the app couldn't find the song file in its reply.", "err"); return; }
+  var url;
+  if (/^https?:\/\//i.test(file)) url = file;
+  else if (file.indexOf("/v1/audio") !== -1) url = base + (file.charAt(0) === "/" ? file : "/" + file);
+  else url = base + "/v1/audio?path=" + encodeURIComponent(file);
+  setAiStatus(st, "Song's done — downloading it into the player…", "busy");
+  fetch(url).then(function(r){
+    if (!r.ok) throw new Error("http");
+    return r.blob();
+  }).then(function(blob){
+    if (aceSongUrl) URL.revokeObjectURL(aceSongUrl);
+    aceSongUrl = URL.createObjectURL(blob);
+    $("aiSongPlayer").src = aceSongUrl;
+    var dl = $("aiSongDl");
+    dl.href = aceSongUrl;
+    dl.download = "music-maker-ai-song." + (blob.type.indexOf("wav") !== -1 ? "wav" : blob.type.indexOf("flac") !== -1 ? "flac" : "mp3");
+    var metaTxt = "";
+    if (metas) metaTxt = [metas.bpm ? metas.bpm + " BPM" : "", metas.keyscale || metas.key_scale || "", metas.duration ? Math.round(metas.duration) + "s" : ""].filter(Boolean).join(" · ");
+    $("aiSongMeta").textContent = metaTxt;
+    $("aiSongWrap").hidden = false;
+    setAiStatus(st, "Your full song is ready — press play on it below, or download it.", "ok");
+  }).catch(function(){
+    setAiStatus(st, "The song was made but the app couldn't download it from the music AI. Your track here is untouched.", "err");
+  });
+}
 </script>
 </body>
 </html>
